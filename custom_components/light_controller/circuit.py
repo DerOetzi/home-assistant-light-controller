@@ -272,6 +272,10 @@ class Circuit:
                     self._on_switch_event,
                 )
             )
+        # A lamp already lit when the circuit starts (new circuit, or switched
+        # during a restart) sends no change event: take it over here.
+        if not self.is_on and any(self._state(t) == STATE_ON for t in cfg.targets):
+            self._take_external(self.normalize(Mode.ON))
 
     @callback
     def async_stop(self) -> None:

@@ -304,6 +304,15 @@ async def test_lamp_switched_elsewhere(
     assert circ.mode is Mode.ON
 
 
+async def test_lamp_already_lit_at_start(hass: HomeAssistant) -> None:
+    hass.states.async_set(DECKE, "on")
+    entry, calls = await setup_hub(hass, ROOM)
+    circ = entry.runtime_data.circuits["katharina"]
+    assert circ.mode is Mode.ON
+    assert circ.source is Source.EXTERNAL
+    assert not calls.calls  # adopted, not switched
+
+
 async def test_light_entity_maps_dim_to_night(hass: HomeAssistant) -> None:
     entry, _calls = await setup_hub(hass, ROOM)
     circ = entry.runtime_data.circuits["katharina"]
