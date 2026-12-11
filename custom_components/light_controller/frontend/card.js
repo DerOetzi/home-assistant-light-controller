@@ -85,7 +85,8 @@ export class LightControllerCard extends HTMLElement {
     let body;
     if (!this._config.area) body = `<div class="notice">${escape(t(this._hass, "no_area"))}</div>`;
     else if (!circuits.length) body = `<div class="notice">${escape(t(this._hass, "no_circuits"))}</div>`;
-    else body = circuits.map((circuit) => this._circuitHtml(circuit)).join("");
+    // A lone circuit is named by the card title already.
+    else body = circuits.map((circuit) => this._circuitHtml(circuit, circuits.length > 1)).join("");
 
     this.shadowRoot.innerHTML = `
       <style>${CARD_STYLES}</style>
@@ -99,14 +100,14 @@ export class LightControllerCard extends HTMLElement {
       </ha-card>`;
   }
 
-  _circuitHtml({ entity, name }) {
+  _circuitHtml({ entity, name }, showName = true) {
     const hass = this._hass;
     const stateObj = hass.states[entity];
     const buttons = modeButtons(hass, stateObj)
       .map(
         (b) => `<button class="mode ${b.mode} ${b.active ? "active" : ""}"
             data-action="mode" data-entity="${escape(entity)}" data-mode="${b.mode}"
-            title="${escape(b.label)}"><ha-icon icon="${MODE_ICONS[b.mode]}"></ha-icon>${escape(b.label)}</button>`
+            title="${escape(b.label)}"><ha-icon icon="${MODE_ICONS[b.mode]}"></ha-icon><span>${escape(b.label)}</span></button>`
       )
       .join("");
     const attrs = stateObj?.attributes ?? {};
@@ -131,11 +132,12 @@ export class LightControllerCard extends HTMLElement {
     }
     const unlock = lock?.locked
       ? `<button class="unlock" data-action="unlock" data-entity="${escape(entity)}">
-           <ha-icon icon="mdi:lock-open-variant"></ha-icon>${escape(t(hass, "unlock"))}</button>`
+           <ha-icon icon="mdi:lock-open-variant"></ha-icon><span>${escape(t(hass, "unlock"))}</span></button>`
       : "";
     return `
       <div class="circuit">
-        <div class="row"><div class="name">${escape(name)}</div>${unlock}<div class="modes">${buttons}</div></div>
+        ${showName ? `<div class="name">${escape(name)}</div>` : ""}
+        <div class="buttons">${unlock}${buttons}</div>
         <div class="status">${status.join("")}</div>
         ${this._expanded ? this._detailsHtml(attrs) : ""}
       </div>`;

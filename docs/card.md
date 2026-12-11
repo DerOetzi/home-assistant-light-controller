@@ -38,3 +38,10 @@ arrows to change the order.
 - **Details** (expanded): illuminance against the threshold, motion
   sensors, the lights of the circuit and the bound wall switches; whatever is
   on is highlighted.
+
+## Colours
+
+The mode buttons use the theme variables `--color-light-on`,
+`--color-light-night`, `--color-light-off` (each with a `-label` variant for
+the text of the active button) and `--color-button-automatic` for Unlock.
+Without them the card falls back to built-in gradients.

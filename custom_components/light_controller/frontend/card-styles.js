@@ -1,59 +1,63 @@
-// Styles of the area card. Theme variables only, so it follows the theme.
+// Styles of the area card. Mode colours come from the theme variables
+// --color-light-on / -night / -off and --color-button-automatic when the
+// installation defines them, with the same gradients as fallback.
 
 export const CARD_STYLES = `
-  ha-card { padding: 12px 16px 8px; }
-  .header { display: flex; align-items: center; gap: 12px; cursor: pointer; }
+  :host {
+    --lc-on: var(--color-light-on, linear-gradient(to bottom right, #ffcc00 10%, #ff9900 80%));
+    --lc-on-label: var(--color-light-on-label, #060606);
+    --lc-night: var(--color-light-night, linear-gradient(to bottom right, #33ccff 30%, #ffffff 90%));
+    --lc-night-label: var(--color-light-night-label, #060606);
+    --lc-off: var(--color-light-off, linear-gradient(to bottom right, #ffff99 20%, #ffffff 95%));
+    --lc-off-label: var(--color-light-off-label, #060606);
+    --lc-unlock: var(--color-button-automatic, linear-gradient(to bottom right, #cc6699 10%, #ff00ff 90%));
+    --lc-radius: var(--feature-border-radius, 12px);
+  }
+  ha-card { padding: 12px; }
+  .header { display: flex; align-items: center; gap: 12px; cursor: pointer; padding: 0 4px; }
   .header .icon {
     --mdc-icon-size: 24px;
-    width: 40px; height: 40px; border-radius: 50%;
+    width: 36px; height: 36px; border-radius: 50%;
     display: flex; align-items: center; justify-content: center;
-    background: var(--secondary-background-color);
     color: var(--secondary-text-color);
   }
-  .header .icon.on {
-    background: color-mix(in srgb, var(--state-light-active-color, #ff9800) 20%, transparent);
-    color: var(--state-light-active-color, #ff9800);
-  }
-  .header .title { flex: 1; font-size: 1.1em; font-weight: 500; }
+  .header .icon.on { color: var(--state-light-active-color, #ff9800); }
+  .header .title { flex: 1; font-size: 1em; font-weight: 500; }
   .header .chevron { color: var(--secondary-text-color); }
-  .notice { color: var(--secondary-text-color); padding: 8px 0; }
+  .notice { color: var(--secondary-text-color); padding: 8px 4px; }
 
-  .circuit { padding: 10px 0 6px; border-top: 1px solid var(--divider-color); }
-  .circuit:first-of-type { border-top: none; }
-  .row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-  .name { flex: 1 1 120px; font-weight: 500; }
-  .modes { display: flex; gap: 6px; }
-  button.mode, button.unlock {
-    display: inline-flex; align-items: center; gap: 4px;
-    border: 1px solid var(--divider-color); border-radius: 18px;
-    padding: 6px 12px; font: inherit; cursor: pointer;
-    background: var(--card-background-color); color: var(--primary-text-color);
+  .circuit { margin-top: 10px; }
+  .name { font-size: 0.85em; font-weight: 500; color: var(--secondary-text-color); margin: 0 4px 4px; }
+  .buttons {
+    display: flex; gap: 4px; padding: 0;
+    border-radius: var(--lc-radius);
+    background: color-mix(in srgb, var(--primary-background-color, #111) 70%, transparent);
   }
-  button.mode ha-icon, button.unlock ha-icon { --mdc-icon-size: 18px; }
-  button.mode.active.on {
-    background: var(--state-light-active-color, #ff9800); border-color: transparent;
-    color: var(--text-primary-color, #fff);
+  .buttons button {
+    flex: 1 1 0; min-width: 0; height: 42px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
+    border: none; border-radius: var(--lc-radius);
+    background: transparent; color: var(--primary-text-color);
+    font: inherit; font-size: 0.75em; font-weight: 600; cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
   }
-  button.mode.active.night {
-    background: var(--accent-color, #3f51b5); border-color: transparent;
-    color: var(--text-primary-color, #fff);
-  }
-  button.mode.active.off {
-    background: var(--secondary-background-color); border-color: transparent;
-  }
-  button.unlock {
-    background: var(--warning-color, #ff9800); border-color: transparent;
-    color: var(--text-primary-color, #fff);
-  }
+  .buttons button ha-icon { --mdc-icon-size: 18px; }
+  .buttons button span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+  .buttons button.active.on { background: var(--lc-on); color: var(--lc-on-label); }
+  .buttons button.active.night { background: var(--lc-night); color: var(--lc-night-label); }
+  .buttons button.active.off { background: var(--lc-off); color: var(--lc-off-label); }
+  .buttons button.unlock { background: var(--lc-unlock); color: #fff; }
+
   .status {
     display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
-    margin-top: 4px; font-size: 0.85em; color: var(--secondary-text-color);
+    margin: 4px 4px 0; font-size: 0.75em; color: var(--secondary-text-color);
   }
-  .status ha-icon { --mdc-icon-size: 16px; }
+  .status:empty { display: none; }
+  .status ha-icon { --mdc-icon-size: 14px; }
   .status .motion.active { color: var(--state-active-color, var(--primary-color)); }
   .status .locked { color: var(--warning-color, #ff9800); }
   .details {
-    margin-top: 6px; font-size: 0.85em; color: var(--secondary-text-color);
+    margin: 6px 4px 0; font-size: 0.8em; color: var(--secondary-text-color);
     display: grid; grid-template-columns: max-content 1fr; gap: 2px 12px;
   }
   .details .on { color: var(--primary-text-color); }
