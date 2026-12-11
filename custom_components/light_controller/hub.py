@@ -6,7 +6,7 @@ from collections.abc import Iterable
 from datetime import datetime
 
 from homeassistant.config_entries import ConfigEntry
-from homeassistant.const import STATE_OFF, STATE_ON
+from homeassistant.const import STATE_OFF, STATE_ON, STATE_UNAVAILABLE, STATE_UNKNOWN
 from homeassistant.core import (
     CALLBACK_TYPE,
     Event,
@@ -116,7 +116,11 @@ class LightControllerHub:
 
     @callback
     def _on_presence_change(self, event: Event[EventStateChangedData]) -> None:
+        old = event.data["old_state"]
         new = event.data["new_state"]
+        # Coming up after a restart is not someone leaving: keep the locks.
+        if old is None or old.state in (STATE_UNAVAILABLE, STATE_UNKNOWN):
+            return
         if self._presence_timer:
             self._presence_timer()
             self._presence_timer = None

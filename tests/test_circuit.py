@@ -224,6 +224,23 @@ async def test_absence_releases_locks(
     assert circ.mode is Mode.OFF
 
 
+async def test_presence_after_restart_keeps_locks(
+    hass: HomeAssistant, freezer: FrozenDateTimeFactory
+) -> None:
+    hass.states.async_set(MOTION_A, "off")
+    entry, _calls = await setup_hub(hass, HALL, presence_unlock_min=2)
+    circ = entry.runtime_data.circuits["flur_dg"]
+    await _set_mode(hass, "light.flur_dg", "on")
+    hass.states.async_set(PRESENCE, "unavailable")
+    await hass.async_block_till_done()
+    hass.states.async_set(PRESENCE, "off")
+    await hass.async_block_till_done()
+    _tick(hass, freezer, 121)
+    await hass.async_block_till_done()
+    assert circ.locked
+    assert circ.mode is Mode.ON
+
+
 async def test_exclusive_and_off_with(
     hass: HomeAssistant, freezer: FrozenDateTimeFactory
 ) -> None:
