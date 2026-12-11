@@ -49,6 +49,7 @@ from .const import (
     CONF_NAME,
     CONF_NO_LOCK,
     CONF_OFF_WITH,
+    CONF_ON_WITH,
     CONF_ROLE,
     CONF_SWITCHES,
     CONF_TARGETS,
@@ -149,6 +150,7 @@ class CircuitConfig:
     exclusive_with: tuple[str, ...]
     exclusive_delay_s: float
     off_with: tuple[str, ...]
+    on_with: tuple[str, ...]
     motion_sensors: tuple[str, ...]
     lux_sensor: str | None
     lux_threshold: float
@@ -178,6 +180,7 @@ class CircuitConfig:
                 data.get(CONF_EXCLUSIVE_DELAY_S, DEFAULT_EXCLUSIVE_DELAY_S)
             ),
             off_with=tuple(data.get(CONF_OFF_WITH, ())),
+            on_with=tuple(data.get(CONF_ON_WITH, ())),
             motion_sensors=tuple(data.get(CONF_MOTION_SENSORS, ())),
             lux_sensor=data.get(CONF_LUX_SENSOR),
             lux_threshold=float(data.get(CONF_LUX_THRESHOLD, DEFAULT_LUX_THRESHOLD)),
@@ -419,10 +422,11 @@ class Circuit:
         await self._async_apply()
         if mode is not Mode.OFF:
             self._schedule_exclusive()
-        elif cascade and manual:
-            for other in self.hub.circuits_by_id(self.config.off_with):
+        if cascade and manual:
+            coupled = self.config.off_with if mode is Mode.OFF else self.config.on_with
+            for other in self.hub.circuits_by_id(coupled):
                 await other.async_set_mode(
-                    Mode.OFF,
+                    mode,
                     source=source,
                     lock=lock,
                     cascade=False,

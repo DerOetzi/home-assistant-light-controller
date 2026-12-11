@@ -42,6 +42,7 @@ CONF_COLOR_CYCLE_INTERVAL_S = "color_cycle_interval_s"
 CONF_EXCLUSIVE_WITH = "exclusive_with"
 CONF_EXCLUSIVE_DELAY_S = "exclusive_delay_s"
 CONF_OFF_WITH = "off_with"
+CONF_ON_WITH = "on_with"
 
 CONF_MOTION_SENSORS = "motion_sensors"
 CONF_LUX_SENSOR = "lux_sensor"

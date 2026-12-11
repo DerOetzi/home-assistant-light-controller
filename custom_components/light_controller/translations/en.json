@@ -66,6 +66,7 @@
           "data": {
             "exclusive_with": "Exclusive with (these go off when this one goes on)",
             "exclusive_delay_s": "Delay before switching the others off",
+            "on_with": "Switching this on also switches on",
             "off_with": "Switching this off also switches off"
           }
         },

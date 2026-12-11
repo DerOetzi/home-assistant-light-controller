@@ -311,6 +311,38 @@ async def test_exclusive_partners_switched_on_together(
     assert hub.circuits["steh"].mode is Mode.OFF
 
 
+async def test_on_with_and_off_with_couple_both_ways(
+    hass: HomeAssistant, freezer: FrozenDateTimeFactory
+) -> None:
+    ess = circuit(
+        "ess",
+        name="Esszimmer",
+        role="main",
+        modes="on_off",
+        targets=["light.gruppe_esszimmer"],
+        on_with=["kueche"],
+        off_with=["kueche"],
+    )
+    kueche = circuit(
+        "kueche",
+        name="Küche",
+        role="main",
+        modes="on_off",
+        targets=["light.gruppe_kueche"],
+        on_with=["ess"],
+        off_with=["ess"],
+    )
+    entry, _calls = await setup_hub(hass, ess, kueche)
+    hub = entry.runtime_data
+    await _set_mode(hass, "light.kuche", "on")
+    assert hub.circuits["ess"].mode is Mode.ON
+    assert hub.circuits["kueche"].mode is Mode.ON
+
+    await _set_mode(hass, "light.esszimmer", "off")
+    assert hub.circuits["ess"].mode is Mode.OFF
+    assert hub.circuits["kueche"].mode is Mode.OFF
+
+
 async def test_lamp_switched_elsewhere(
     hass: HomeAssistant, freezer: FrozenDateTimeFactory
 ) -> None:

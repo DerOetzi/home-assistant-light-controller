@@ -43,6 +43,7 @@ from .const import (
     CONF_ON_COLOR_TEMP,
     CONF_ON_HUE,
     CONF_ON_SATURATION,
+    CONF_ON_WITH,
     CONF_PRESENCE_ENTITY,
     CONF_PRESENCE_UNLOCK_MIN,
     CONF_ROLE,
@@ -285,6 +286,7 @@ class CircuitSubentryFlow(ConfigSubentryFlow):
                 _required(
                     CONF_EXCLUSIVE_DELAY_S, d, DEFAULT_EXCLUSIVE_DELAY_S
                 ): _number(0, 30, 0.5, "s"),
+                _optional(CONF_ON_WITH, d): circuits,
                 _optional(CONF_OFF_WITH, d): circuits,
             }
         )

@@ -66,6 +66,7 @@
           "data": {
             "exclusive_with": "Exklusiv mit (diese gehen aus, wenn dieser angeht)",
             "exclusive_delay_s": "Verzögerung bis die anderen ausgehen",
+            "on_with": "Einschalten schaltet mit ein",
             "off_with": "Ausschalten schaltet mit aus"
           }
         },
