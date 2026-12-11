@@ -8,6 +8,7 @@ from homeassistant.const import Platform
 from homeassistant.core import HomeAssistant, ServiceCall
 from homeassistant.exceptions import ServiceValidationError
 from homeassistant.helpers import config_validation as cv
+from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.service import async_extract_entity_ids
 from homeassistant.helpers.typing import ConfigType
 
@@ -20,6 +21,7 @@ from .const import (
     SERVICE_SET_MODE,
     SERVICE_UNLOCK,
     Mode,
+    Role,
     Source,
 )
 from .hub import LightControllerHub
@@ -80,10 +82,52 @@ async def async_setup_entry(
     await frontend.async_setup(hass)
     hub = LightControllerHub(hass, entry)
     entry.runtime_data = hub
+    _migrate_role_changes(hass, entry, hub)
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     hub.async_start()
     entry.async_on_unload(entry.add_update_listener(_async_update_listener))
     return True
+
+
+def _migrate_role_changes(
+    hass: HomeAssistant, entry: LightControllerConfigEntry, hub: LightControllerHub
+) -> None:
+    """Move a circuit entity whose role changed to its new domain.
+
+    Main circuits are lights, secondary ones switches. Without this the old
+    entry stays behind orphaned and the new one gets a generated entity ID,
+    losing aliases and voice assistant exposure.
+    """
+    registry = er.async_get(hass)
+    for old in er.async_entries_for_config_entry(registry, entry.entry_id):
+        circuit_id = old.unique_id.removesuffix("_circuit")
+        circuit = hub.circuits.get(circuit_id)
+        if circuit is None or old.unique_id != f"{circuit_id}_circuit":
+            continue
+        domain = Platform.LIGHT if circuit.config.role is Role.MAIN else Platform.SWITCH
+        if old.domain == domain:
+            continue
+        registry.async_remove(old.entity_id)
+        new = registry.async_get_or_create(
+            domain,
+            DOMAIN,
+            old.unique_id,
+            config_entry=entry,
+            config_subentry_id=circuit_id,
+            device_id=old.device_id,
+            suggested_object_id=old.entity_id.split(".", 1)[1],
+        )
+        registry.async_update_entity(
+            new.entity_id,
+            aliases=old.aliases,
+            area_id=old.area_id,
+            icon=old.icon,
+            labels=old.labels,
+            name=old.name,
+        )
+        for key, options in old.options.items():
+            if key not in (Platform.LIGHT, Platform.SWITCH):
+                registry.async_update_entity_options(new.entity_id, key, options)
 
 
 async def _async_update_listener(

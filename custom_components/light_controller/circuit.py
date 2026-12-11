@@ -289,6 +289,10 @@ class Circuit:
         self._cancel_unlock_timer()
         self._cancel_delayed_unlock()
         self._cancel_cycle()
+        self._cancel_exclusive_timer()
+
+    @callback
+    def _cancel_exclusive_timer(self) -> None:
         if self._exclusive_timer:
             self._exclusive_timer()
             self._exclusive_timer = None
@@ -547,11 +551,17 @@ class Circuit:
         partners = self.hub.circuits_by_id(self.config.exclusive_with)
         if not partners:
             return
-        if self._exclusive_timer:
-            self._exclusive_timer()
+        self._cancel_exclusive_timer()
+        # Partners switched on at the same moment (e.g. a voice command for the
+        # whole room) would switch each other off: the last one switched on wins.
+        for partner in partners:
+            if self.circuit_id in partner.config.exclusive_with:
+                partner._cancel_exclusive_timer()
 
         async def switch_off(_now: datetime) -> None:
             self._exclusive_timer = None
+            if not self.is_on:
+                return
             for partner in partners:
                 if partner.is_on:
                     await partner.async_set_mode(

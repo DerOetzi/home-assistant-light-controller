@@ -282,6 +282,35 @@ async def test_exclusive_and_off_with(
     assert hub.circuits["lese"].mode is Mode.OFF
 
 
+async def test_exclusive_partners_switched_on_together(
+    hass: HomeAssistant, freezer: FrozenDateTimeFactory
+) -> None:
+    steh = circuit(
+        "steh",
+        name="Stehlampe",
+        role="main",
+        modes="on_off",
+        targets=["light.stehlampe"],
+        exclusive_with=["decke"],
+    )
+    decke = circuit(
+        "decke",
+        name="Wohnzimmer Decke",
+        role="main",
+        modes="on_off",
+        targets=["light.decke_wz"],
+        exclusive_with=["steh"],
+    )
+    entry, _calls = await setup_hub(hass, steh, decke)
+    hub = entry.runtime_data
+    await _set_mode(hass, "light.stehlampe", "on")
+    await _set_mode(hass, "light.wohnzimmer_decke", "on")
+    _tick(hass, freezer, 2)
+    await hass.async_block_till_done()
+    assert hub.circuits["decke"].mode is Mode.ON
+    assert hub.circuits["steh"].mode is Mode.OFF
+
+
 async def test_lamp_switched_elsewhere(
     hass: HomeAssistant, freezer: FrozenDateTimeFactory
 ) -> None:
