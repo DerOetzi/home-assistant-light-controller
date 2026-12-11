@@ -1,0 +1,178 @@
+{
+  "title": "Lichtsteuerung",
+  "config": {
+    "step": {
+      "user": {
+        "title": "Lichtsteuerung",
+        "data": {
+          "night_mode_entity": "Nachtmodus-Entity (an = Bewegung schaltet auf Nacht)",
+          "presence_entity": "Anwesenheits-Entity (aus = alle Sperren lösen)",
+          "presence_unlock_min": "Sperren lösen nach Abwesenheit von",
+          "lock_min": "Sperrdauer nach Schalten von Hand"
+        }
+      },
+      "reconfigure": {
+        "title": "Lichtsteuerung",
+        "data": {
+          "night_mode_entity": "Nachtmodus-Entity (an = Bewegung schaltet auf Nacht)",
+          "presence_entity": "Anwesenheits-Entity (aus = alle Sperren lösen)",
+          "presence_unlock_min": "Sperren lösen nach Abwesenheit von",
+          "lock_min": "Sperrdauer nach Schalten von Hand"
+        }
+      }
+    },
+    "abort": {
+      "already_configured": "Schon eingerichtet; Lichtkreise dort hinzufügen.",
+      "single_instance_allowed": "Schon eingerichtet; Lichtkreise dort hinzufügen.",
+      "reconfigure_successful": "Einstellungen gespeichert."
+    }
+  },
+  "config_subentries": {
+    "circuit": {
+      "initiate_flow": {
+        "user": "Lichtkreis hinzufügen"
+      },
+      "entry_type": "Lichtkreis",
+      "step": {
+        "circuit": {
+          "title": "Lichtkreis",
+          "description": "Hauptkreise werden Leuchten und reagieren auf „Licht an“ im Bereich. Nebenkreise (Nachtlicht, Deko) werden Schalter: per Name erreichbar, aber nicht über Licht-Befehle für den Bereich.",
+          "data": {
+            "name": "Name (für Sprachassistenten)",
+            "area": "Bereich",
+            "role": "Rolle",
+            "modes": "Modi",
+            "targets": "Leuchten und Schalter",
+            "transition_s": "Überblendzeit"
+          }
+        },
+        "profile": {
+          "title": "Aussehen je Modus",
+          "data": {
+            "on_brightness": "An: Helligkeit",
+            "on_color_temp_kelvin": "An: Farbtemperatur (optional)",
+            "on_hue": "An: fester Farbton (optional, statt Farbtemperatur)",
+            "on_saturation": "An: Sättigung",
+            "color_cycle": "An: Farbwechsel",
+            "color_cycle_interval_s": "Farbwechsel-Intervall",
+            "night_brightness": "Nacht: Helligkeit",
+            "night_color_temp_kelvin": "Nacht: Farbtemperatur (optional)",
+            "night_hue": "Nacht: fester Farbton (optional, statt Farbtemperatur)",
+            "night_saturation": "Nacht: Sättigung"
+          }
+        },
+        "coupling": {
+          "title": "Kopplung mit anderen Kreisen",
+          "data": {
+            "exclusive_with": "Exklusiv mit (diese gehen aus, wenn dieser angeht)",
+            "exclusive_delay_s": "Verzögerung bis die anderen ausgehen",
+            "off_with": "Ausschalten schaltet mit aus"
+          }
+        },
+        "motion": {
+          "title": "Bewegungssteuerung",
+          "data": {
+            "motion_sensors": "Bewegungsmelder (leer = keine Bewegungssteuerung)",
+            "lux_sensor": "Helligkeitssensor (optional)",
+            "lux_threshold": "Dunkel bis einschließlich",
+            "dark_lights": "Weitere Leuchten, die eingeschaltet als dunkel zählen",
+            "motion_timeout_s": "Aus nach keiner Bewegung für",
+            "lock_enabled": "Schalten von Hand sperrt die Bewegungssteuerung",
+            "circuit_lock_min": "Sperrdauer (optional, sonst Standard)"
+          }
+        },
+        "switches": {
+          "title": "Taster",
+          "description": "Event-Entities der Taster, die diesen Kreis schalten. Ein Taster darf in mehreren Kreisen gebunden sein.",
+          "data": {
+            "switches": "Taster"
+          }
+        },
+        "switch": {
+          "title": "{switch}",
+          "description": "Welche Event-Typen dieses Tasters was am Kreis tun. Schalten sperrt die Bewegungssteuerung, außer der Event-Typ steht unter „sperrt nicht“; der löst stattdessen eine bestehende Sperre.",
+          "data": {
+            "on": "An",
+            "night": "Nacht",
+            "off": "Aus",
+            "toggle": "Umschalten an/aus",
+            "unlock": "Sperre lösen",
+            "no_lock": "Sperrt nicht",
+            "unlock_delay_s": "Sperre lösen nach"
+          }
+        }
+      },
+      "error": {
+        "no_targets": "Mindestens eine Leuchte oder einen Schalter wählen."
+      },
+      "abort": {
+        "reconfigure_successful": "Lichtkreis gespeichert."
+      }
+    }
+  },
+  "selector": {
+    "role": {
+      "options": {
+        "main": "Hauptkreis (Leuchte)",
+        "secondary": "Nebenkreis (Schalter)"
+      }
+    },
+    "modes": {
+      "options": {
+        "on_night_off": "An / Nacht / Aus",
+        "on_off": "An / Aus",
+        "night_off": "Nacht / Aus"
+      }
+    },
+    "mode": {
+      "options": {
+        "on": "An",
+        "night": "Nacht",
+        "off": "Aus"
+      }
+    }
+  },
+  "entity": {
+    "light": {
+      "circuit": {
+        "state_attributes": {
+          "effect": {
+            "state": {
+              "night": "Nacht"
+            }
+          }
+        }
+      }
+    },
+    "switch": {
+      "lock": {
+        "name": "Bewegung gesperrt"
+      }
+    }
+  },
+  "exceptions": {
+    "no_circuit": {
+      "message": "Kein Lichtkreis unter den Zielen."
+    }
+  },
+  "services": {
+    "set_mode": {
+      "name": "Modus setzen",
+      "description": "Schaltet Lichtkreise auf An, Nacht oder Aus.",
+      "fields": {
+        "mode": {
+          "name": "Modus",
+          "description": "Zielmodus."
+        },
+        "lock": {
+          "name": "Bewegungssteuerung sperren",
+          "description": "Sperrt die Bewegungssteuerung wie Schalten von Hand."
+        }
+      }
+    },
+    "unlock": {
+      "name": "Sperre lösen",
+      "description": "Gibt den Kreis an die Bewegungssteuerung zurück; ohne Bewegung geht er aus."
+    }
+  }
+}

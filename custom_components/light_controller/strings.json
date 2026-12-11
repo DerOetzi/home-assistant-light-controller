@@ -1,0 +1,178 @@
+{
+  "title": "Light Controller",
+  "config": {
+    "step": {
+      "user": {
+        "title": "Light Controller",
+        "data": {
+          "night_mode_entity": "Night mode entity (on = motion switches to night)",
+          "presence_entity": "Presence entity (off = release all locks)",
+          "presence_unlock_min": "Release locks after absence of",
+          "lock_min": "Lock duration after manual switching"
+        }
+      },
+      "reconfigure": {
+        "title": "Light Controller",
+        "data": {
+          "night_mode_entity": "Night mode entity (on = motion switches to night)",
+          "presence_entity": "Presence entity (off = release all locks)",
+          "presence_unlock_min": "Release locks after absence of",
+          "lock_min": "Lock duration after manual switching"
+        }
+      }
+    },
+    "abort": {
+      "already_configured": "Already set up; add circuits there.",
+      "single_instance_allowed": "Already set up; add circuits there.",
+      "reconfigure_successful": "Settings saved."
+    }
+  },
+  "config_subentries": {
+    "circuit": {
+      "initiate_flow": {
+        "user": "Add light circuit"
+      },
+      "entry_type": "Light circuit",
+      "step": {
+        "circuit": {
+          "title": "Light circuit",
+          "description": "Main circuits become lights and answer \"light on\" in their area. Secondary circuits (night light, decoration) become switches: reachable by name, but not by area light commands.",
+          "data": {
+            "name": "Name (used by voice assistants)",
+            "area": "Area",
+            "role": "Role",
+            "modes": "Modes",
+            "targets": "Lights and switches",
+            "transition_s": "Transition"
+          }
+        },
+        "profile": {
+          "title": "Look per mode",
+          "data": {
+            "on_brightness": "On: brightness",
+            "on_color_temp_kelvin": "On: colour temperature (optional)",
+            "on_hue": "On: fixed hue (optional, instead of colour temperature)",
+            "on_saturation": "On: saturation",
+            "color_cycle": "On: colour cycle",
+            "color_cycle_interval_s": "Colour cycle interval",
+            "night_brightness": "Night: brightness",
+            "night_color_temp_kelvin": "Night: colour temperature (optional)",
+            "night_hue": "Night: fixed hue (optional, instead of colour temperature)",
+            "night_saturation": "Night: saturation"
+          }
+        },
+        "coupling": {
+          "title": "Coupling with other circuits",
+          "data": {
+            "exclusive_with": "Exclusive with (these go off when this one goes on)",
+            "exclusive_delay_s": "Delay before switching the others off",
+            "off_with": "Switching this off also switches off"
+          }
+        },
+        "motion": {
+          "title": "Motion control",
+          "data": {
+            "motion_sensors": "Motion sensors (empty = no motion control)",
+            "lux_sensor": "Illuminance sensor (optional)",
+            "lux_threshold": "Dark at or below",
+            "dark_lights": "Further lights that count as dark when on",
+            "motion_timeout_s": "Off after no motion for",
+            "lock_enabled": "Manual switching locks motion control",
+            "circuit_lock_min": "Lock duration (optional, else hub default)"
+          }
+        },
+        "switches": {
+          "title": "Wall switches",
+          "description": "Event entities of the wall switches that control this circuit. One switch may be bound to several circuits.",
+          "data": {
+            "switches": "Wall switches"
+          }
+        },
+        "switch": {
+          "title": "{switch}",
+          "description": "Which event types of this switch do what to the circuit. Switching locks motion control unless the event type is listed under \"does not lock\"; those release an existing lock instead.",
+          "data": {
+            "on": "On",
+            "night": "Night",
+            "off": "Off",
+            "toggle": "Toggle on/off",
+            "unlock": "Release lock",
+            "no_lock": "Does not lock",
+            "unlock_delay_s": "Release lock after"
+          }
+        }
+      },
+      "error": {
+        "no_targets": "Select at least one light or switch."
+      },
+      "abort": {
+        "reconfigure_successful": "Circuit saved."
+      }
+    }
+  },
+  "selector": {
+    "role": {
+      "options": {
+        "main": "Main circuit (light)",
+        "secondary": "Secondary circuit (switch)"
+      }
+    },
+    "modes": {
+      "options": {
+        "on_night_off": "On / Night / Off",
+        "on_off": "On / Off",
+        "night_off": "Night / Off"
+      }
+    },
+    "mode": {
+      "options": {
+        "on": "On",
+        "night": "Night",
+        "off": "Off"
+      }
+    }
+  },
+  "entity": {
+    "light": {
+      "circuit": {
+        "state_attributes": {
+          "effect": {
+            "state": {
+              "night": "Night"
+            }
+          }
+        }
+      }
+    },
+    "switch": {
+      "lock": {
+        "name": "Motion locked"
+      }
+    }
+  },
+  "exceptions": {
+    "no_circuit": {
+      "message": "No light circuit among the targets."
+    }
+  },
+  "services": {
+    "set_mode": {
+      "name": "Set mode",
+      "description": "Switches light circuits to on, night or off.",
+      "fields": {
+        "mode": {
+          "name": "Mode",
+          "description": "Target mode."
+        },
+        "lock": {
+          "name": "Lock motion control",
+          "description": "Lock motion control like manual switching does."
+        }
+      }
+    },
+    "unlock": {
+      "name": "Release lock",
+      "description": "Hands the circuit back to motion control; without motion it goes off."
+    }
+  }
+}

@@ -1,0 +1,22 @@
+set_mode:
+  target:
+    entity:
+      integration: light_controller
+  fields:
+    mode:
+      required: true
+      selector:
+        select:
+          options:
+            - "on"
+            - "night"
+            - "off"
+          translation_key: mode
+    lock:
+      default: true
+      selector:
+        boolean:
+unlock:
+  target:
+    entity:
+      integration: light_controller
