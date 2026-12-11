@@ -276,6 +276,9 @@ class Circuit:
         # during a restart) sends no change event: take it over here.
         if not self.is_on and any(self._state(t) == STATE_ON for t in cfg.targets):
             self._take_external(self.normalize(Mode.ON))
+            # A decoration left running keeps changing colour, as after a restart.
+            if self.mode is Mode.ON and cfg.color_cycle:
+                self._start_cycle()
 
     @callback
     def async_stop(self) -> None:

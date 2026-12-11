@@ -313,6 +313,26 @@ async def test_lamp_already_lit_at_start(hass: HomeAssistant) -> None:
     assert not calls.calls  # adopted, not switched
 
 
+async def test_lit_decoration_keeps_cycling_after_adoption(
+    hass: HomeAssistant, freezer: FrozenDateTimeFactory
+) -> None:
+    hass.states.async_set(DECKE, "on")
+    deko = circuit(
+        "deko",
+        name="Deko",
+        role="secondary",
+        modes="on_off",
+        targets=[DECKE],
+        color_cycle=True,
+        color_cycle_interval_s=60,
+    )
+    entry, calls = await setup_hub(hass, deko)
+    assert entry.runtime_data.circuits["deko"].mode is Mode.ON
+    assert not calls.calls
+    _tick(hass, freezer, 61)
+    assert calls.of("light", "turn_on")
+
+
 async def test_light_entity_maps_dim_to_night(hass: HomeAssistant) -> None:
     entry, _calls = await setup_hub(hass, ROOM)
     circ = entry.runtime_data.circuits["katharina"]
