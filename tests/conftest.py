@@ -13,7 +13,6 @@ REPO_ROOT = Path(__file__).parent.parent
 sys.path.insert(0, str(REPO_ROOT))
 sys.path.insert(0, str(REPO_ROOT / "custom_components"))
 
-pytest_plugins = "pytest_homeassistant_custom_component"
 
 import custom_components
 
