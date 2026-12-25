@@ -79,7 +79,8 @@
             "dark_lights": "Further lights that count as dark when on",
             "motion_timeout_s": "Off after no motion for",
             "lock_enabled": "Manual switching locks motion control",
-            "circuit_lock_min": "Lock duration (optional, else hub default)"
+            "circuit_lock_min": "Lock duration (optional, else hub default)",
+            "hold_entity": "On as long as this is on (optional)"
           }
         },
         "switches": {

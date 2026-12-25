@@ -24,6 +24,7 @@ from .const import (
     CONF_EVENT_ENTITY,
     CONF_EXCLUSIVE_DELAY_S,
     CONF_EXCLUSIVE_WITH,
+    CONF_HOLD_ENTITY,
     CONF_LOCK_ENABLED,
     CONF_LOCK_MIN,
     CONF_LUX_SENSOR,
@@ -316,6 +317,7 @@ class CircuitSubentryFlow(ConfigSubentryFlow):
                 ),
                 _required(CONF_LOCK_ENABLED, d, True): selector.BooleanSelector(),
                 _optional(CONF_CIRCUIT_LOCK_MIN, d): _number(1, 720, unit="min"),
+                _optional(CONF_HOLD_ENTITY, d): _entities(_BOOLEAN_DOMAINS),
             }
         )
         if user_input is not None:

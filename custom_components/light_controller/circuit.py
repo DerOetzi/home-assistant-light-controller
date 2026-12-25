@@ -40,6 +40,7 @@ from .const import (
     CONF_EVENT_ENTITY,
     CONF_EXCLUSIVE_DELAY_S,
     CONF_EXCLUSIVE_WITH,
+    CONF_HOLD_ENTITY,
     CONF_LOCK_ENABLED,
     CONF_LUX_SENSOR,
     CONF_LUX_THRESHOLD,
@@ -158,6 +159,7 @@ class CircuitConfig:
     motion_timeout_s: float
     lock_enabled: bool
     lock_min: float | None
+    hold_entity: str | None
     switches: tuple[SwitchBinding, ...]
 
     @classmethod
@@ -190,6 +192,7 @@ class CircuitConfig:
             ),
             lock_enabled=bool(data.get(CONF_LOCK_ENABLED, True)),
             lock_min=data.get(CONF_CIRCUIT_LOCK_MIN),
+            hold_entity=data.get(CONF_HOLD_ENTITY),
             switches=tuple(
                 SwitchBinding.from_data(b) for b in data.get(CONF_SWITCHES) or ()
             ),
@@ -230,6 +233,8 @@ class Circuit:
         self.source: Source = Source.RESTORED
         self.source_entity: str | None = None
         self.locked_until: datetime | None = None
+        # While the hold entity is on: light on, motion and lock timers ignored.
+        self.held = False
         self._listeners: list[Callable[[], None]] = []
         self._unsubs: list[CALLBACK_TYPE] = []
         self._unlock_timer: CALLBACK_TYPE | None = None
@@ -275,6 +280,17 @@ class Circuit:
                     self._on_switch_event,
                 )
             )
+        if cfg.hold_entity:
+            self._unsubs.append(
+                async_track_state_change_event(
+                    self.hass, [cfg.hold_entity], self._on_hold_change
+                )
+            )
+            if self._state(cfg.hold_entity) == STATE_ON:
+                self.held = True
+                self._cancel_off_timer()
+                if not self.is_on:
+                    self.hass.async_create_task(self._async_hold_on())
         # A lamp already lit when the circuit starts (new circuit, or switched
         # during a restart) sends no change event: take it over here.
         if not self.is_on and any(self._state(t) == STATE_ON for t in cfg.targets):
@@ -339,7 +355,7 @@ class Circuit:
 
     @property
     def locked(self) -> bool:
-        return self.locked_until is not None
+        return self.held or self.locked_until is not None
 
     @property
     def motion(self) -> bool:
@@ -435,11 +451,17 @@ class Circuit:
         self._notify()
 
     async def async_unlock(self) -> None:
-        """Release the lock; motion decides again, no motion means off."""
+        """Release the lock; motion decides again, no motion means off.
+
+        A hold outlasts it: only the hold entity going off ends a hold.
+        """
         self._cancel_delayed_unlock()
         if not self.locked:
             return
         self._clear_lock()
+        if self.held:
+            self._notify()
+            return
         await self._async_motion_decides()
         self._notify()
 
@@ -658,6 +680,34 @@ class Circuit:
         if self._unlock_timer:
             self._unlock_timer()
             self._unlock_timer = None
+
+    # --- Hold ----------------------------------------------------------------------
+
+    @callback
+    def _on_hold_change(self, event: Event[EventStateChangedData]) -> None:
+        new = event.data["new_state"]
+        # Unavailable or unknown is no decision: keep what holds now.
+        if new is None or new.state in _INVALID_STATES:
+            return
+        held = new.state == STATE_ON
+        if held == self.held:
+            return
+        self.held = held
+        if held:
+            self._cancel_off_timer()
+            self.hass.async_create_task(self._async_hold_on())
+        else:
+            self.hass.async_create_task(self._async_hold_off())
+
+    async def _async_hold_on(self) -> None:
+        """Full light regardless of brightness and night mode."""
+        await self.async_set_mode(Mode.ON, source=Source.HOLD)
+
+    async def _async_hold_off(self) -> None:
+        """A manual lock still running stays; else motion decides."""
+        if self.locked_until is None:
+            await self._async_motion_decides()
+        self._notify()
 
     # --- Wall switches -----------------------------------------------------------
 

@@ -66,6 +66,10 @@ export function formatTime(hass, iso) {
 // Automatic / locked line of a motion circuit; null for circuits without lock.
 export function lockStatus(hass, stateObj) {
   const attrs = stateObj?.attributes ?? {};
+  if (attrs.held) {
+    const name = attrs.hold_entity ? shortName(hass, attrs.hold_entity) : "";
+    return { locked: true, held: true, text: t(hass, "status_held", { name }).trim() };
+  }
   if (!attrs.lock) return null;
   if (attrs.locked_until) {
     return {

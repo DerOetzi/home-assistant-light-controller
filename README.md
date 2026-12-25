@@ -18,6 +18,10 @@ Status: in development.
 - **Motion control**: motion sensors, illuminance threshold, run-on time,
   night mode from a house-wide entity. Any switching that does not come from
   motion locks motion control for a while; absence releases all locks.
+- **Hold entity** (optional, per circuit): while it is on, the circuit is on
+  at full light (illuminance and night mode ignored) and motion, lock expiry
+  and absence cannot switch it off. Switching off by hand still works until
+  the entity turns on again. When it turns off, motion decides.
 - **Wall switches**: event entities bound per circuit, each event type mapped
   to on, night, off, toggle or release lock.
 

@@ -51,6 +51,7 @@ CONF_DARK_LIGHTS = "dark_lights"
 CONF_MOTION_TIMEOUT_S = "motion_timeout_s"
 CONF_LOCK_ENABLED = "lock_enabled"
 CONF_CIRCUIT_LOCK_MIN = "circuit_lock_min"
+CONF_HOLD_ENTITY = "hold_entity"
 
 # Wall switches: per event entity, which event types do what.
 CONF_SWITCHES = "switches"
@@ -132,6 +133,7 @@ class Source(StrEnum):
     SWITCH = "switch"
     EXTERNAL = "external"
     COUPLED = "coupled"
+    HOLD = "hold"
     RESTORED = "restored"
 
 
@@ -149,6 +151,8 @@ ATTR_LUX_SENSOR = "lux_sensor"
 ATTR_LUX_THRESHOLD = "lux_threshold"
 ATTR_ROLE = "role"
 ATTR_LOCK = "lock"
+ATTR_HOLD_ENTITY = "hold_entity"
+ATTR_HELD = "held"
 
 SERVICE_SET_MODE = "set_mode"
 SERVICE_UNLOCK = "unlock"

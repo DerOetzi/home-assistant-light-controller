@@ -17,6 +17,7 @@ export const TRANSLATIONS = {
 
     status_automatic: "Automatic",
     status_locked_until: "Locked until {time}",
+    status_held: "On while {name}",
     unlock: "Unlock",
     motion: "Motion",
 
@@ -25,6 +26,7 @@ export const TRANSLATIONS = {
     source_switch: "Switch {name}",
     source_external: "Switched elsewhere",
     source_coupled: "Coupled circuit",
+    source_hold: "Held on",
     source_restored: "After restart",
     last_source: "Last: {source}",
 
@@ -56,6 +58,7 @@ export const TRANSLATIONS = {
 
     status_automatic: "Automatik",
     status_locked_until: "Gesperrt bis {time}",
+    status_held: "An, solange {name}",
     unlock: "Entsperren",
     motion: "Bewegung",
 
@@ -64,6 +67,7 @@ export const TRANSLATIONS = {
     source_switch: "Taster {name}",
     source_external: "Anderswo geschaltet",
     source_coupled: "Gekoppelter Kreis",
+    source_hold: "Dauerhaft an",
     source_restored: "Nach Neustart",
     last_source: "Zuletzt: {source}",
 

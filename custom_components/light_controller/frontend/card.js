@@ -130,7 +130,7 @@ export class LightControllerCard extends HTMLElement {
         )}</span>`
       );
     }
-    const unlock = lock?.locked
+    const unlock = lock?.locked && !lock.held
       ? `<button class="unlock" data-action="unlock" data-entity="${escape(entity)}">
            <ha-icon icon="mdi:lock-open-variant"></ha-icon><span>${escape(t(hass, "unlock"))}</span></button>`
       : "";

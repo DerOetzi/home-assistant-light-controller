@@ -21,5 +21,6 @@ export const SOURCE_ICONS = {
   switch: "mdi:light-switch",
   external: "mdi:swap-horizontal",
   coupled: "mdi:link-variant",
+  hold: "mdi:pin",
   restored: "mdi:restore",
 };

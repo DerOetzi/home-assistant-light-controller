@@ -79,7 +79,8 @@
             "dark_lights": "Weitere Leuchten, die eingeschaltet als dunkel zählen",
             "motion_timeout_s": "Aus nach keiner Bewegung für",
             "lock_enabled": "Schalten von Hand sperrt die Bewegungssteuerung",
-            "circuit_lock_min": "Sperrdauer (optional, sonst Standard)"
+            "circuit_lock_min": "Sperrdauer (optional, sonst Standard)",
+            "hold_entity": "Dauerhaft an, solange dies an ist (optional)"
           }
         },
         "switches": {

@@ -11,6 +11,8 @@ from homeassistant.helpers.restore_state import RestoreEntity
 from .circuit import Circuit
 from .const import (
     ATTR_DARK,
+    ATTR_HELD,
+    ATTR_HOLD_ENTITY,
     ATTR_LOCK,
     ATTR_LOCKED_UNTIL,
     ATTR_LUX_SENSOR,
@@ -92,6 +94,9 @@ class CircuitMainEntity(CircuitEntity, RestoreEntity):
                 circuit.locked_until.isoformat() if circuit.locked_until else None
             ),
         }
+        if cfg.hold_entity:
+            attrs[ATTR_HOLD_ENTITY] = cfg.hold_entity
+            attrs[ATTR_HELD] = circuit.held
         if cfg.has_motion:
             attrs[ATTR_MOTION] = circuit.motion
             attrs[ATTR_DARK] = circuit.dark
